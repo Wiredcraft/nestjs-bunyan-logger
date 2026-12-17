@@ -15,7 +15,6 @@ import { AppResolver } from './app.resolver';
     }),
     GraphQLModule.forRoot<ApolloDriverConfig>({
       driver: ApolloDriver,
-      playground: true,
       autoSchemaFile: true,
       sortSchema: true,
     }),

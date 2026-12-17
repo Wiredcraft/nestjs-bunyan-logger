@@ -1,4 +1,4 @@
-import { ModuleMetadata } from '@nestjs/common/interfaces';
+import type { ModuleMetadata } from '@nestjs/common';
 import { LogLevel } from 'bunyan';
 import { Request } from 'express';
 

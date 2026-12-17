@@ -4,12 +4,33 @@ A logger module for [Nestjs](https://github.com/nestjs/nest), built on top of [n
 
 # Features
 
-- A gloabl bunyan logger provider can be used in the controllers/services.
+- A global Bunyan logger provider can be used in controllers and services.
 - Automatically log request/response with `request-id`, `timestamp`, `status-code`, etc.
 
 # Usage
 
 ## Installation
+
+| Logger | NestJS | Node.js | Optional `@nestjs/graphql` |
+| --- | --- | --- | --- |
+| 4.x | 11 | 20+ | 13.x |
+| 4.x | 12 | 22.12+ | 14.x |
+| 3.x | 10 | 18+ | Installed automatically |
+
+Node.js 26 is supported with both NestJS 11 and 12. CI tests REST and GraphQL applications on both combinations.
+
+### Migrating from 3.x
+
+Upgrade your app's `@nestjs/common`, `@nestjs/core` and `@nestjs/platform-express`
+to the same supported major before installing v4. Keep `reflect-metadata` 0.2.2+
+and RxJS 7.8.1+ in the app. The logger shares these dependencies with your app.
+`LoggerModule.forRoot()`, `forRootAsync()` and `@Logger()` keep their existing APIs.
+
+REST-only apps need no GraphQL packages. For GraphQL, install the matching
+`@nestjs/graphql` major from the table and a compatible driver. NestJS 12 is
+ESM, so use a Node.js release that supports loading ESM from CommonJS.
+If you see a `DynamicModule` type mismatch, run `npm ls @nestjs/common @nestjs/core`
+and check for conflicting framework versions. NestJS 10 apps should stay on logger 3.x.
 
 ### Yarn
 
@@ -253,8 +274,15 @@ logger.info({ originalField: 'original-value' });
 ## Installation
 
 ```bash
-$ npm install
+$ npm ci
+$ npm run lint
+$ npm test
+$ npm run test:compat
 ```
+
+`test:compat` builds and packs the library, then installs it in isolated REST
+and GraphQL applications. Use `npm run test:compat -- 11` or `-- 12` to select
+one NestJS major. These checks require Bash and npm registry access.
 
 ## Publish
 
