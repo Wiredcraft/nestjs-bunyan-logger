@@ -9,7 +9,7 @@ import * as util from 'util';
 
 import { LoggerConfig } from './logger.interfaces';
 import { isMatch } from './logger.utils';
-import { GqlContextType, GqlExecutionContext } from '@nestjs/graphql';
+import type { GqlContextType } from '@nestjs/graphql';
 
 export class RequestInterceptor implements NestInterceptor {
   private readonly _logger: Bunyan;
@@ -110,6 +110,10 @@ function buildContext(
       res: ctx.getResponse<ServerResponse>(),
     };
   } else if (context.getType<GqlContextType>() === 'graphql') {
+    // REST-only applications don't install the optional GraphQL peer.
+    const { GqlExecutionContext } =
+      // eslint-disable-next-line @typescript-eslint/no-var-requires
+      require('@nestjs/graphql') as typeof import('@nestjs/graphql');
     const ctx = GqlExecutionContext.create(context).getContext();
     return {
       req: ctx.req,

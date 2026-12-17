@@ -6,27 +6,38 @@ on:
 
 jobs:
   basic:
-    name: Lint and tests
+    name: Node ${{ matrix.node }} / NestJS ${{ matrix.nest }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
+      fail-fast: false
       matrix:
-        node-version: [18, 20, 22]
+        include:
+          - { node: 20, nest: 11 }
+          - { node: 22, nest: 11 }
+          - { node: 22, nest: 12 }
+          - { node: 24, nest: 12 }
+          - { node: 26, nest: 11 }
+          - { node: 26, nest: 12 }
     steps:
       - name: Check out source code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v6
 
-      - name: Use Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v2
+      - name: Use Node.js ${{ matrix.node }}
+        uses: actions/setup-node@v6
         with:
-          node-version: ${{ matrix.node-version }}
+          node-version: ${{ matrix.node }}
+          cache: npm
           registry-url: "https://registry.npmjs.org"
 
       - name: Install packages
-        run: npm i
+        run: npm ci
 
       - name: Lint
         run: npm run lint
 
       - name: Test
         run: npm run test
+
+      - name: Build, pack and test REST and GraphQL consumers
+        run: npm run test:compat -- ${{ matrix.nest }}
